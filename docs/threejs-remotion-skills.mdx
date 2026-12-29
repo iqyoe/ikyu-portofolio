@@ -1,0 +1,113 @@
+---
+title: Three.js and Remotion skills guide
+description: A practical guide to the installed Three.js and Remotion agent skills for the Ikyu portfolio.
+---
+
+# Three.js and Remotion skills guide
+
+This project includes the complete skill sets from [CloudAI-X/threejs-skills](https://github.com/cloudai-x/threejs-skills) and the official [Remotion agent skills](https://www.remotion.dev/docs/agents/skills). They are available globally in Codex and copied into `.agents/skills/` for this repository.
+
+## Why these skills were added
+
+The portfolio already has a React Three Fiber hero and several decorative Three.js objects. Earlier work showed a gap between a working prototype and a convincing experience: primitive geometry, limited asset preparation, inconsistent animation and lighting, unclear client boundaries, and no repeatable performance review. These skills provide a shared process for solving those problems.
+
+## Three.js skills
+
+| Skill | Use it for |
+| --- | --- |
+| `threejs-fundamentals` | Scene, camera, renderer, coordinates, and render loop. |
+| `threejs-react-three-fiber` | React Three Fiber components, hooks, Canvas, and declarative scenes. |
+| `threejs-animation` | Object, camera, mixer, keyframe, and time-based animation. |
+| `threejs-asset-pipeline` | Preparing, optimizing, validating, and organizing 3D assets. |
+| `threejs-loaders` | Loading GLB/GLTF, textures, and HDR files safely. |
+| `threejs-exporters` | Exporting scenes to web-compatible formats. |
+| `threejs-geometry` | Procedural geometry, topology, instancing, and geometry cost. |
+| `threejs-materials` | Standard, physical, custom, and node materials. |
+| `threejs-textures` | UVs, color management, compression, and filtering. |
+| `threejs-lighting` | Key/fill/rim lights, shadows, environments, and realistic form. |
+| `threejs-postprocessing` | Bloom, depth of field, tone mapping, and effect tradeoffs. |
+| `threejs-shaders` | GLSL and custom shader materials. |
+| `threejs-interaction` | Pointer, raycasting, controls, and accessible interactions. |
+| `threejs-labels` | 2D/3D labels and spatial annotations. |
+| `threejs-performance` | Frame budgets, draw calls, memory, mobile fallback, and profiling. |
+| `threejs-physics` | Collision, rigid bodies, constraints, and physics scenes. |
+| `threejs-audio` | Positional audio, effects, user gestures, and cleanup. |
+| `threejs-webxr` | VR/AR sessions and immersive rendering. |
+
+Start portfolio work with fundamentals, React Three Fiber, asset pipeline, loaders, animation, lighting, materials, and performance. Add shaders, postprocessing, physics, audio, or WebXR only when they provide a clear benefit.
+
+## Remotion skills
+
+Remotion creates videos and motion graphics with React. It complements the portfolio for product reels, case-study animations, social clips, or rendered presentations. It does not replace Three.js for an interactive website hero.
+
+| Skill | Use it for |
+| --- | --- |
+| `remotion-best-practices` | Umbrella workflow when the right skill is unclear. |
+| `remotion-create` | New compositions and projects. |
+| `remotion-markup` | React markup, timing, layout, typography, media, and animation. |
+| `remotion-studio` | Visual iteration in Remotion Studio. |
+| `remotion-render` | Rendering videos, stills, or OpenTimelineIO timelines. |
+| `remotion-captions` | Captions and subtitles. |
+| `remotion-maps` | Animated maps, routes, markers, and GeoJSON. |
+| `remotion-elements` | Reusable video elements. |
+| `remotion-interactivity` | Selectable and editable Studio elements. |
+| `remotion-saas` | Remotion-powered apps and editors. |
+| `remotion-docs` | Current API and package documentation. |
+| `remotion-license` | License and deployment guidance. |
+| `remotion-multimedia` | Video/audio metadata with Mediabunny. |
+| `remotion-upgrade` | Remotion and compatible dependency upgrades. |
+
+## How to invoke a skill
+
+Use the skill name in a Codex prompt:
+
+```text
+$threejs-asset-pipeline review the developer-room GLB for web delivery
+$threejs-lighting improve the hero lighting while keeping the green visual language
+$threejs-performance profile the Iqbal hero and propose a mobile fallback
+$remotion-create make a 20 second case-study reel from the portfolio project data
+```
+
+Name one or two skills for a focused task. Ask the agent to inspect the existing scene and run `npm.cmd run lint` and `npm.cmd run build` when practical.
+
+## Recommended workflow for Ikyu
+
+1. Define whether the output is an interactive hero, static illustration, or rendered video.
+2. Inspect the route, client boundary, existing models, and `public/models`.
+3. Choose one primary subject, one supporting environment, and a clear camera composition.
+4. Use the asset pipeline and loaders to validate scale, origins, animations, color space, compression, and file size.
+5. Keep browser-only WebGL in a `'use client'` component and use a client wrapper where Next.js requires it.
+6. Use animation for intentional scene motion. Use GSAP for page-level choreography or scroll sequencing.
+7. Establish form with lighting and materials before adding bloom or shaders.
+8. Set a performance budget for draw calls, triangles, texture memory, frame time, and device pixel ratio.
+9. Provide reduced-motion and simplified mobile fallbacks. Keep the content and calls to action readable without WebGL.
+10. Run lint/build and review desktop, mobile, keyboard, and reduced-motion behavior.
+11. Use Remotion to turn a finished scene or case-study story into a reproducible video asset.
+
+## Project rules of thumb
+
+- Prefer `.glb` for web delivery; keep editable `.blend` files under `assets/3d/`.
+- Put runtime models under `public/models/` and load them with a suspense fallback.
+- Realism is an asset, modeling, material, and lighting problem as much as a code problem. Primitive geometry cannot become a realistic person through postprocessing alone.
+- Avoid audio, physics, WebXR, or heavy postprocessing without a measured user benefit.
+- Keep 3D decoration behind readable content and preserve reduced-motion behavior.
+
+## Installation locations
+
+Global Codex skills:
+
+```text
+C:\Users\M. Iqbal\.codex\skills\
+```
+
+Project-local copies:
+
+```text
+D:\Projects\ikyu-portofolio\.agents\skills\
+```
+
+Sources:
+
+- [Three.js skills repository](https://github.com/cloudai-x/threejs-skills)
+- [Remotion agent skills guide](https://www.remotion.dev/docs/agents/skills)
+- [Remotion skills repository](https://github.com/remotion-dev/skills)
