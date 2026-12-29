@@ -21,6 +21,7 @@ The development server is available at `http://localhost:3000`. There is no test
 6. Run lint and build after source, route, content-loading, MDX, or configuration changes.
 7. Review the affected routes and both theme modes when practical, and inspect the generated PDF when the resume renderer changes.
 8. Update the relevant document in `docs/` when behavior or contracts change.
+9. For UI work, use the focused command sequence in [Impeccable UI workflow](./impeccable-workflow.md) and keep the pass scoped to the affected route.
 
 ## Configuration facts
 

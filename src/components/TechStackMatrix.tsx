@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ResumeSkillGroup } from '@/lib/resume';
+import SectionFloater from '@/components/SectionFloater';
 
 const toneStyles = {
   blue: 'border-blue-400/50 bg-blue-500/10 text-blue-300',
@@ -18,9 +19,10 @@ export default function TechStackMatrix({ groups }: TechStackMatrixProps) {
   const visibleGroups = selectedGroup === 'All' ? groups : groups.filter((group) => group.label === selectedGroup);
 
   return (
-    <section id="tech-stack" className="iqbal-card mt-6 scroll-mt-24 rounded-3xl border border-slate-800 bg-slate-900/70 p-5 shadow-sm sm:p-7">
+    <section id="tech-stack" className="iqbal-card relative mt-6 scroll-mt-24 rounded-3xl border border-slate-800 bg-slate-900/70 p-5 shadow-sm sm:p-7">
+      <SectionFloater variant="database" label="Technology stack" side="left" />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-xs font-bold uppercase tracking-[0.28em] text-blue-400">02 / Tech stack</p><h2 className="mt-2 text-2xl font-black tracking-tight text-white">Tools I use to move data.</h2></div>
+        <div><h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">The stack behind the work.</h2></div>
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Technology categories">
           {['All', ...groups.map((group) => group.label)].map((group) => <button key={group} type="button" role="tab" aria-selected={selectedGroup === group} onClick={() => setSelectedGroup(group)} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${selectedGroup === group ? 'border-blue-500 bg-blue-500 text-white hover:bg-pink-500' : 'border-slate-700 text-slate-400 hover:border-pink-500'}`}>{group}</button>)}
         </div>

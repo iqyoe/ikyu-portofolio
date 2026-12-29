@@ -54,7 +54,7 @@ export default function HomePage() {
   return (
     <>
       <SiteHeader label="SOJI TEAM" homeHref="/" />
-      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">
+      <main className="mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-16">
         <HomeHero />
 
         <section id="portfolios" className="mt-12 grid scroll-mt-24 gap-4 md:grid-cols-12 md:auto-rows-[minmax(15rem,auto)]" aria-label="Available portfolios">

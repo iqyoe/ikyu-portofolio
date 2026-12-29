@@ -17,6 +17,9 @@ This directory is the concise source of truth for agents working on the portfoli
 - [Validation report](./validation-report.md) — checks run for the current source state.
 - [Site review](./site-review.md) — route-by-route review, reference comparison, and prioritized findings.
 - [Bento homepage and documentation context](./bento-homepage-and-documentation-context.md) — how the bento composition and documentation content flow are built.
+- [Impeccable UI workflow](./impeccable-workflow.md) — the 24-command frontend design workflow and Iqbal page sequence.
+- [Three.js and Remotion skills guide](./threejs-remotion-skills.mdx) — installed 3D and video agent skills, invocation examples, and the portfolio workflow.
+- [Three.js hero enhancement plan](./threejs-hero-enhancement-plan.mdx) — staged race-track improvements, requirement placeholders, attachment slots, validation gates, and a copy-ready implementation prompt.
 
 ## Verified facts
 

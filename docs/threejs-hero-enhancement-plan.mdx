@@ -1,0 +1,649 @@
+---
+title: Three.js hero track enhancement plan
+description: A staged implementation plan and copy-ready prompt for improving the homepage race-track scene.
+---
+
+# Three.js hero track enhancement plan
+
+This document is for the developer or agent who will improve the homepage Three.js hero. After you complete the plan, the homepage should present a believable stylized night race track while keeping the SOJI TEAM mark, supporting copy, call to action, accessibility behavior, and page performance intact.
+
+The intended reader is a developer who understands React and Three.js and will work in this repository. The plan covers the interactive hero scene. It does not define a new race-data system, a new homepage layout, or a production deployment workflow.
+
+## Confirm the creative brief
+
+Complete these fields before implementation. Treat an empty field as an explicit decision still required from the project owner.
+
+| Decision | Value |
+| --- | --- |
+| Visual direction | `Stylized neon night circuit with believable materials and scale` |
+| Time of day | `Night` |
+| Surface condition | `Dry asphalt with controlled, subtle reflections` |
+| Primary accent colors | `Warm red and amber on the left; cool cyan and blue on the right` |
+| Camera feeling | `Low trackside view into a right-hand bend` |
+| Hero focal point | `SOJI TEAM logo and homepage navigation` |
+| Target desktop viewport | `1536 × 864` |
+| Target mobile viewport | `402 × 874` |
+| Minimum supported device | `Latest phone viewport class; validate at 402 × 874 CSS pixels` |
+| Performance target | `60 FPS desktop; 30 FPS mobile; no continuous animation in reduced-motion mode` |
+| Maximum initial scene payload | `750 KB target, 1.5 MB hard ceiling for hero-specific 3D assets; kart loads on demand` |
+| Asset license policy | `Free for use with a compatible license; record attribution for CC-BY assets; do not ship unverified assets` |
+| Vehicle or kart asset | `C:\Users\M. Iqbal\Downloads\go-kart (1).glb`; hidden by default and loaded on demand |
+| Environment or HDR asset | `TODO: provide a file path, or use a procedural night environment` |
+
+## Reference-derived visual description
+
+The supplied reference is stored at [`docs/assets/neon-night-race-track.jpg`](./assets/neon-night-race-track.jpg) and originated at `C:\Users\M. Iqbal\Downloads\neon-night-race-track.jpg`. It shows a low, track-level view of a modern kart or race circuit at night. Use this description as the visual brief when the image is not available to the developer or agent:
+
+- The camera sits close to the asphalt and looks into a broad bend that turns toward the right. The road fills most of the foreground and narrows toward the center horizon.
+- The asphalt is nearly black with a fine, slightly reflective grain. It reads as dry or lightly damp rather than mirror-wet; the reference has controlled light reflections without visible puddles.
+- Red, white, and blue painted kerbs follow both sides of the bend. The kerbs are wide enough to be legible from the camera and have clean alternating blocks.
+- The right side has a dark concrete or metal barrier topped by a tall chain-link safety fence. Bright cyan-white chevron arrows repeat along this fence and point through the bend.
+- The left side has a lower barrier and fence with repeated pale pink or white chevrons. Behind it sits a grandstand or pit building with strong horizontal red and amber lighting bands.
+- The dominant color contrast is warm red and amber on the left against cool cyan and blue on the right. The road itself stays dark so the colored lights define the circuit edges.
+- Thin overhead lines or light strips cross the upper frame. They create perspective lines and suggest a larger illuminated facility beyond the visible turn.
+- The overhead guidance lights should read as large, bold chevrons in the sky, with enough width and thickness to remain visible as directional navigation markers.
+- The sky and distant background are deep blue-green with a soft atmospheric falloff. The horizon remains visible without becoming a bright city skyline.
+- The image contains no visible cars, drivers, people, sponsor logos, or readable track signage. Do not add those elements unless you provide an approved asset or requirement.
+
+The target is a **stylized neon night circuit with believable materials and scale**, not a literal copy of the reference. Preserve the image's composition, edge lighting, and warm-versus-cool balance while adapting the scene to the SOJI TEAM hero and its existing logo overlay.
+
+### Approved reference decisions
+
+The image answers the main visual questions, and these decisions are approved for the current plan:
+
+1. Keep the right-hand bend.
+2. Use dry asphalt with controlled, subtle reflections.
+3. Represent the left-side grandstand or pit building as a simple silhouette to minimize rendering cost.
+4. Include the overhead light strips.
+5. Build the kart as an optional easter egg, hidden by default and toggled by clicking the SOJI TEAM logo.
+6. Store the supplied reference image in `docs/assets/neon-night-race-track.jpg` so future agents can inspect and compare it.
+
+The following implementation details remain open:
+
+- `TODO`: Decide whether the logo toggle resets when the page reloads. The recommended behavior is to reset to hidden.
+- `TODO`: Decide whether the kart remains visible after the pointer leaves the logo. The recommended behavior is to keep the selected state until the logo is clicked again.
+
+The kart source contains this embedded provenance:
+
+- Title: `Go-Kart`
+- Author: `ROY` (`https://sketchfab.com/roy.gearloft.in`)
+- Source: `https://sketchfab.com/3d-models/go-kart-4462e8d8d0784c1f91f06c18408b1deb`
+- License: `CC-BY-4.0` (`https://creativecommons.org/licenses/by/4.0/`)
+
+CC-BY-4.0 permits free use with attribution. It does not satisfy a no-attribution requirement. Keep the attribution in the repository asset notes and any required public credits. The other three GLBs have not supplied license metadata; do not ship them until their licenses are verified. If “free for use” means **no attribution**, replace the kart and any unverified assets with CC0, public-domain, or another explicitly compatible license.
+
+## Read the current implementation
+
+Inspect these files before editing:
+
+- [`src/components/SojiHeroScene.tsx`](../src/components/SojiHeroScene.tsx) creates an imperative Three.js `WebGLRenderer`, camera, lights, road, barriers, rails, chevrons, curb strips, mist shader, text mesh, animation loop, resize observer, visibility observer, pointer input, and cleanup.
+- [`src/components/HomeHero.tsx`](../src/components/HomeHero.tsx) owns the hero layout, logo overlay, text, CTA, pointer-driven logo tilt, and the `<SojiHeroScene />` mount.
+- [`src/app/globals.css`](../src/app/globals.css) contains CSS track layers, hero sizing, overlays, speed lines, and the reduced-motion CSS behavior.
+- [`docs/threejs-remotion-skills.mdx`](./threejs-remotion-skills.mdx) describes the installed Three.js workflow and the project’s boundaries.
+- [`docs/known-issues.md`](./known-issues.md) lists repository risks and placeholder content.
+
+The current scene is a stylized prototype. Its road is a flat `PlaneGeometry`, its walls are boxes, and its neon rails and chevrons use basic materials. Do not describe those elements as physically accurate until the implementation and visual review confirm that behavior.
+
+## Provide visual references
+
+Add references before the implementation pass when they exist. Keep the written requirements in this document so that the plan remains useful when an image is unavailable.
+
+### Reference attachments
+
+| Slot | File to add | Purpose |
+| --- | --- | --- |
+| Supplied track reference | [`docs/assets/neon-night-race-track.jpg`](./assets/neon-night-race-track.jpg) | Approved visual reference for the road, bend, lighting, and barriers |
+| Baseline desktop | `docs/assets/threejs-hero-baseline-desktop.png` | Current desktop rendering before changes |
+| Baseline mobile | `docs/assets/threejs-hero-baseline-mobile.png` | Current mobile rendering before changes |
+| Mood reference | `docs/assets/threejs-hero-mood-reference.png` | Optional additional lighting, color, and atmosphere target |
+| Track reference | `docs/assets/threejs-hero-track-reference.png` | Optional additional road, kerb, barrier, or grandstand target |
+| Final desktop | `docs/assets/threejs-hero-final-desktop.png` | Approved desktop result |
+| Final mobile | `docs/assets/threejs-hero-final-mobile.png` | Approved mobile result |
+
+The supplied track reference is stored in the repository so agents can inspect it again and compare future descriptions against this plan. Keep the written description authoritative for implementation. Each image must have meaningful alt text in any review note or issue that embeds it. A missing image must not be the only source of a requirement.
+
+```md
+<!-- Optional review attachment:
+![Desktop hero reference showing the intended night track lighting](./assets/threejs-hero-mood-reference.png)
+-->
+```
+
+## Define the scene contract
+
+Keep the following behavior while you improve the visual scene:
+
+- The hero remains a client-only browser rendering boundary.
+- Important branding, explanatory copy, and the CTA remain HTML content above the canvas.
+- The canvas remains decorative and `aria-hidden="true"` unless the product owner explicitly requests an interactive control.
+- `prefers-reduced-motion` disables or simplifies scene motion.
+- Rendering pauses when the hero is not visible.
+- The renderer and all owned geometries, materials, textures, observers, and animation frames are cleaned up on unmount.
+- The scene does not add unverified race results, sponsor marks, or driver claims.
+- The implementation continues to use the installed `three` version unless a dependency change is justified and documented.
+- If WebGL initialization or an asset load fails, the hero keeps a static CSS fallback with the same dark blue-green night palette and red/cyan edge-light treatment. The HTML logo, copy, and CTA remain fully usable.
+
+### Kart easter egg
+
+The kart is an optional scene element, not part of the first-frame composition:
+
+- Keep the kart hidden by default so the track and SOJI TEAM identity remain the first visual impression.
+- Toggle the kart when the user clicks the SOJI TEAM logo.
+- Make the logo control keyboard accessible with a visible focus style, an accessible name, and an announced state such as `Show kart` or `Hide kart`.
+- Keep the interaction lightweight. Do not add physics or continuous vehicle simulation for this easter egg.
+- Animate the kart with a short, subtle entrance or exit only when motion is allowed.
+- Keep the kart out of the scene, or use a low-cost fallback, when the asset fails to load.
+- Preserve the hidden default and reduced-motion behavior on every page load unless the project owner chooses a different persistence rule.
+
+## Implement the enhancement in stages
+
+Complete and review each stage before starting the next one. Take a screenshot at the end of each visual stage and record any measured performance change.
+
+### Invoke the skills in this order
+
+Use one primary skill for each stage and keep `threejs-performance` active throughout. Each stage should produce the listed handoff before the next skill starts.
+
+| Order | Skill | Invoke it for | Handoff |
+| ---: | --- | --- | --- |
+| 0 | `threejs-fundamentals` | Confirm the renderer, camera, coordinate system, color management, resize behavior, and render loop | Baseline scene notes and camera/renderer constraints |
+| 0 | `threejs-performance` | Measure frame rate, draw calls, pixel ratio, payload, and memory before editing | Completed baseline measurement table |
+| 1 | `threejs-geometry` | Replace the flat road with a right-hand curve, road strip, kerbs, shoulders, barriers, and instanced repeated props | Procedural track geometry with named configuration values |
+| 2 | `threejs-materials` | Set PBR material types, roughness, metalness, emissive behavior, and tone mapping | Material table implemented without postprocessing dependence |
+| 2 | `threejs-textures` | Configure UVs, color spaces, filtering, texture repetition, and texture memory | Texture assignments with color-space and resolution notes |
+| 3 | `threejs-lighting` | Build the warm-left/cool-right lighting hierarchy, environment contribution, and selective shadows | Readable road, kerbs, barriers, and horizon under scene lighting |
+| 4 | `threejs-loaders` | Load extracted GLBs, handle Suspense or imperative loading, loading failures, and disposal | Runtime loader path with fallback and cleanup behavior |
+| 4 | `threejs-asset-pipeline` | Inspect, validate, extract, compress, resize, and document the supplied GLBs | Optimized assets, license notes, and measured output sizes |
+| 5 | `threejs-animation` | Move the camera along the track, animate the look direction, mist, lights, and optional kart reveal | Frame-rate-independent motion with reduced-motion behavior |
+| 5 | `threejs-interaction` | Implement pointer/touch camera direction and the keyboard-accessible logo kart toggle | Bounded input, focus behavior, announced state, and no scroll conflict |
+| 6 | `threejs-shaders` | Improve the mist, horizon haze, asphalt variation, or other custom GPU effects only when needed | Focused shader changes with a measured visual benefit |
+| 7 | `threejs-postprocessing` | Test bloom, vignette, depth of field, or grading one effect at a time | Only the effects that improve the reference match within the frame budget |
+| 8 | `threejs-performance` | Re-measure after every expensive change and complete the mobile/fallback pass | Final performance table, optimization notes, and acceptance decision |
+| Conditional | `threejs-react-three-fiber` | Consider only if the imperative scene becomes difficult to maintain or needs reusable declarative model composition | Migration decision with equivalent behavior or a documented reason to stay imperative |
+
+Do not invoke `threejs-physics`, `threejs-audio`, `threejs-webxr`, or other optional skills for this hero unless a new product requirement explicitly asks for them. The kart easter egg does not need physics, audio, or immersive rendering.
+
+Use these prompts at each handoff:
+
+1. **Fundamentals and baseline:** “Inspect the current `SojiHeroScene` and `HomeHero`. Measure the existing renderer, camera, frame rate, draw calls, pixel ratio, payload, and cleanup behavior. Do not change the scene yet.”
+2. **Geometry:** “Build the procedural right-hand track using the approved world-unit configuration. Keep the road curve independent from the HTML logo and instance repeated barriers and lights.”
+3. **Materials and textures:** “Implement the approved dry asphalt, red/white/blue kerb, dark barrier, and cool metal material table. Verify color spaces, UV repetition, filtering, and texture memory.”
+4. **Lighting:** “Match the reference’s warm red/amber left side and cool cyan/blue right side with a limited key/fill/rim hierarchy. Make form readable before adding bloom.”
+5. **Assets and loaders:** “Inspect and optimize only the approved GLB nodes. Do not ship the complete `STREET.glb`. Load extracted barrier pieces and the kart with failure handling and cleanup.”
+6. **Animation and interaction:** “Move the camera along the track at kart height, apply bounded pointer/touch look direction, preserve reduced motion, and implement the accessible SOJI logo kart toggle.”
+7. **Shaders and postprocessing:** “Add only the atmospheric or post effects that improve the reference match without hiding the logo, CTA, road edges, or performance budget.”
+8. **Final performance:** “Measure the agreed viewports for at least 10 seconds after settling. Report frame rate, draw calls, pixel ratio, payload, warnings, and any remaining compromises.”
+
+### Stage 0: Measure the baseline
+
+Use `threejs-fundamentals` and `threejs-performance`.
+
+1. Run the homepage locally.
+2. Record the target desktop and mobile viewport sizes.
+3. Record the frame rate, pixel ratio, draw calls, and visible loading behavior.
+4. Capture desktop, mobile, and reduced-motion screenshots.
+5. Write the baseline measurements here:
+
+| Metric | Desktop | Mobile | Reduced motion |
+| --- | ---: | ---: | ---: |
+| Frame rate | `TODO` | `TODO` | `TODO` |
+| Device pixel ratio | `TODO` | `TODO` | `TODO` |
+| Draw calls | `TODO` | `TODO` | `TODO` |
+| Initial scene payload | `TODO` | `TODO` | `TODO` |
+| Console warnings | `TODO` | `TODO` | `TODO` |
+
+### Recommended performance standard
+
+Use the following targets until you have real device data. They are practical limits for a decorative homepage hero, rather than universal Three.js limits. Measure the scene over at least 10 seconds after the initial shader and asset loading settles. Record averages and the lowest sustained rate, not a single peak reading.
+
+| Metric | Desktop target | Mobile target | Reduced-motion target |
+| --- | ---: | ---: | ---: |
+| Frame rate | 60 FPS target; 50 FPS sustained minimum | 30 FPS target; 24 FPS sustained minimum | One settled render after load or resize; no continuous animation loop |
+| Device pixel ratio | Cap at 1.5 | Cap at 1.25 | Cap at 1.25 |
+| Draw calls | 40 or fewer for the visible scene | 25 or fewer for the visible scene | 25 or fewer for the visible scene |
+| Initial scene payload | 750 KB target; 1.5 MB hard ceiling for hero-specific 3D assets | 750 KB target; 1.5 MB hard ceiling for hero-specific 3D assets | Same as the active scene; do not preload the kart |
+| Console warnings | 0 scene-related warnings or errors | 0 scene-related warnings or errors | 0 scene-related warnings or errors |
+
+Apply these measurement definitions:
+
+- **Frame rate** means the settled render rate after shader compilation and asset loading. A 60 FPS target corresponds to about 16.7 ms per frame; a 30 FPS target corresponds to about 33.3 ms per frame.
+- **Device pixel ratio** is the renderer pixel ratio, not the phone or monitor's native density. Keep the cap explicit because fragment cost grows with the square of the pixel ratio.
+- **Draw calls** means `renderer.info.render.calls` for the visible scene. Record whether shadow maps or postprocessing passes are included, because those passes change the number.
+- **Initial scene payload** means compressed network transfer for hero-specific Three.js models, textures, HDR files, and decoder files. It excludes the whole Next.js page bundle and excludes the optional kart, which should load only after the logo toggle.
+- **Console warnings** means warnings and errors caused by the hero scene. Record unrelated repository warnings separately instead of hiding them.
+
+If a target fails, reduce work in this order: remove unnecessary postprocessing, lower the pixel-ratio cap, instance or merge repeated geometry, lower texture resolution or compress textures, reduce shadow-map cost, and then reduce distant geometry detail. Do not solve a frame-rate problem by hiding the HTML logo or CTA.
+
+Do not optimize against an unmeasured number. Use `renderer.info` or the browser’s performance tools where applicable.
+
+### Stage 1: Separate ownership between CSS and Three.js
+
+Use `threejs-fundamentals` and the source files listed above.
+
+Decide which layer owns each visual element. The recommended split is:
+
+| Element | Owner |
+| --- | --- |
+| Road, kerbs, barriers, trackside props, fog, and lights | Three.js |
+| Logo, copy, CTA, and responsive layout | HTML and CSS |
+| Decorative speed lines | `TODO: CSS or Three.js; choose one owner` |
+
+Remove or reduce duplicated road and wall visuals so CSS and Three.js do not draw the same structure. Preserve the existing responsive layout and keep the logo readable at every target viewport.
+
+### Stage 2: Build a convincing track shape
+
+Use `threejs-geometry`.
+
+1. Define a centerline curve with a small number of intentional bends.
+2. Generate a road strip from the curve tangent and a configurable road width.
+3. Add slight elevation or banking only where it supports the camera composition.
+4. Generate separate shoulders and kerbs so their materials can differ from asphalt.
+5. Add barriers, guard rails, fence posts, overhead light strips, and a simple distant horizon silhouette. Keep the left-side grandstand or pit building as a low-cost silhouette.
+6. Instance repeated objects such as posts, lights, and curb segments.
+7. Keep the geometry density proportional to the screen size and camera distance.
+
+Use world units for the geometry. Three.js does not enforce meters or pixels, but this scene should use the convention **one world unit equals one meter**. That keeps the road, barriers, fence, lights, and optional kart proportional. These values describe the visible hero segment, not the length of a complete real-world circuit.
+
+Use this recommended first-pass configuration:
+
+```ts
+const TRACK_LENGTH = 80; // world units; approximately 80 m of visible track
+const ROAD_WIDTH = 8; // world units; a broad kart-track section
+const CURB_WIDTH = ROAD_WIDTH * 0.10; // 0.8 m; use 0.15 as a stylized upper bound
+const TRACK_SEGMENTS = 64; // centerline samples for a smooth right-hand bend
+const BARRIER_HEIGHT = 1.2; // world units; approximately 1.2 m
+```
+
+These are intentionally rough, tunable estimates. They do not need to match a surveyed track. The image shows a wide foreground road, narrow but visible kerbs, and barriers that sit below the upper third of the frame, so the values prioritize that composition.
+
+Do not set `ROAD_WIDTH` to the logo width. The logo is an HTML image in screen space, and its width changes with the viewport, while the track is in world space. Tune the camera and road together so the road occupies roughly 80% to 95% of the foreground canvas width on desktop and remains fully readable on mobile. Use the logo only as a visual composition reference: it should float above the road without being physically tied to its dimensions.
+
+If the kerbs look too dominant, keep `CURB_WIDTH` near 10% of the road width. A 20% curb would be `1.6` world units for this road and will look oversized compared with the supplied reference; reserve it for an intentionally graphic treatment. Adjust `TRACK_SEGMENTS` upward only when the bend visibly faceted, and reduce it on mobile if profiling shows a benefit. Do not use a detailed model for a distant object if a low-cost silhouette has the same visual effect.
+
+### Stage 3: Add physically believable surface materials
+
+Use `threejs-materials`, `threejs-textures`, and `threejs-asset-pipeline`.
+
+Use these image-derived starting values before tuning against the final lighting. Roughness and metalness use Three.js's `0` to `1` range. The reference shows dry, dark surfaces with controlled highlights, so keep the road and barriers mostly non-metallic and let the red, white, blue, cyan, and amber lighting provide most of the color contrast.
+
+| Surface | Base color | Roughness | Metalness | Maps |
+| --- | --- | ---: | ---: | --- |
+| Asphalt | `#171A1F` (dark charcoal with a slight blue cast) | `0.82` | `0.05` | Base color, roughness variation, fine normal grain, AO; use a subtle tire-mark overlay only if it remains readable |
+| Kerb paint: red | `#C9253D` | `0.62` | `0.00` | Base color, shared concrete normal, AO; alternate with white and blue segments |
+| Kerb paint: white | `#D8DCE0` | `0.58` | `0.00` | Base color, shared concrete normal, AO |
+| Kerb paint: blue | `#234E78` | `0.64` | `0.00` | Base color, shared concrete normal, AO |
+| Concrete barrier | `#222A30` (dark blue-gray) | `0.78` | `0.05` | Base color, roughness variation, shallow concrete normal, AO |
+| Metal rail and fence | `#6D7B84` (cool galvanized gray) | `0.32` | `0.85` | Base color, roughness, fine metal normal; use the environment or light strips for reflections |
+
+The red and blue kerbs should be muted in the base material and become vivid under the scene lights. Do not make the asphalt mirror-like: the reference has a dry granular road with narrow colored reflections near the light sources. Use the same concrete normal and ambient-occlusion maps for kerbs and barriers when possible to reduce texture memory.
+
+Apply the texture rules from the installed skills:
+
+- Use sRGB for color maps.
+- Keep roughness, normal, metalness, and AO maps in non-color space.
+- Repeat the asphalt texture along the track direction.
+- Use anisotropic filtering for the road when it improves the shallow-angle view.
+- Compress large textures before adding them to `public/`.
+- Dispose of textures that the scene owns when the component unmounts.
+
+The asphalt must include controlled variation. A uniformly dark plane does not read as a road, even when bloom is added.
+
+### Stage 4: Establish the lighting hierarchy
+
+Use `threejs-lighting`.
+
+Build the lighting in this order:
+
+1. Set the scene’s background, fog, tone mapping, and output color space.
+2. Add a restrained environment or procedural sky contribution.
+3. Add one key light that gives barriers and kerbs readable form.
+4. Add cool and warm fill or rim lights that support the red and cyan brand colors.
+5. Enable shadows only for objects that visibly benefit from them.
+6. Add emissive neon materials before adding more real-time lights.
+
+Keep real-time point lights limited. Repeated neon objects should use emissive materials and a small number of representative lights rather than one light per object.
+
+### Stage 5: Improve atmospheric depth
+
+Use `threejs-shaders` and `threejs-materials`.
+
+Extend the existing mist shader only after the road and lighting read correctly. The atmosphere can include:
+
+- Exponential or depth-aware fog
+- A brighter but controlled horizon
+- Layered mist that follows the track direction
+- Distant light haze
+- Sparse dust or moisture particles
+
+Keep the logo, copy, and CTA readable. If the atmosphere hides the road or reduces contrast, lower its opacity or remove the layer rather than compensating with more bloom.
+
+### Stage 6: Tune the camera and motion
+
+Use `threejs-animation` and `threejs-fundamentals`.
+
+Treat the camera as a kart-height camera that follows the track centerline. Three.js's `PerspectiveCamera.fov` is the **vertical** field of view in degrees. A value near `58` gives the reference a wide but controlled view; values above `70` make the barriers and kerbs feel more distorted, while values below `45` flatten the bend.
+
+Use this recommended first-pass configuration:
+
+```ts
+const CAMERA_FOV = 58; // vertical degrees
+const CAMERA_HEIGHT = 1.0; // world units; approximately 1 m above the road
+const CAMERA_LATERAL_OFFSET = 0.0; // stay near the track centerline
+const CAMERA_LOOK_AHEAD = 10; // world units; look 10 m into the bend
+const CAMERA_SPEED = 2.5; // world units per second; a slow cinematic pace
+const CAMERA_NEAR = 0.1; // keep close kerbs visible without losing depth precision
+const CAMERA_FAR = 120; // beyond the 80-unit visible track and horizon props
+```
+
+`CAMERA_POSITION` and `CAMERA_TARGET` should come from the track curve on every animated frame rather than remain fixed coordinates. Use the curve's point and tangent like this:
+
+```ts
+const position = trackCurve.getPointAt(progress);
+const lookProgress = Math.min(progress + CAMERA_LOOK_AHEAD / TRACK_LENGTH, 0.999);
+const lookTarget = trackCurve.getPointAt(lookProgress);
+
+camera.position.copy(position);
+camera.position.y += CAMERA_HEIGHT;
+camera.lookAt(lookTarget.x, lookTarget.y + 0.7, lookTarget.z);
+```
+
+Advance `progress` with frame-rate-independent time, for example `delta * CAMERA_SPEED / TRACK_LENGTH`, and wrap it smoothly when it reaches `1`. Keep the camera roll at zero so the horizon stays comfortable. When reduced motion is enabled, hold `progress` at its start value and render a settled frame instead of moving the camera.
+
+If a fixed fallback is required before the curve loads, use `CAMERA_POSITION = [0, 1.0, 10]` and `CAMERA_TARGET = [0, 0.7, 0]`. Replace that fallback as soon as the track curve is available.
+
+Add motion in this order:
+
+1. Subtle camera drift or parallax.
+2. Trackside light variation.
+3. Mist movement that follows the track.
+4. Moving curb or chevron elements only if they reinforce speed.
+5. An optional vehicle animation only when a validated GLB asset exists.
+
+Use frame-rate-independent deltas. Freeze or simplify these effects when reduced motion is enabled.
+
+### Stage 7: Add postprocessing only when it earns its cost
+
+Use `threejs-postprocessing`.
+
+Test one effect at a time:
+
+- Selective bloom for neon elements
+- Mild vignette
+- Subtle color grading
+- Very light depth of field
+
+Record the visual and performance result for every effect. Remove any effect that makes the logo, copy, road edges, or CTA harder to read.
+
+### Stage 8: Add loading and asset handling
+
+Use `threejs-loaders` and `threejs-asset-pipeline` when the scene uses external models or textures.
+
+- Prefer `.glb` for runtime models.
+- Host runtime assets under `public/models/` or `public/textures/`.
+- Use a loading fallback that preserves the hero layout.
+- Configure Draco, meshopt, or KTX2 only when the asset requires it and the decoder path is available.
+- Validate scale, orientation, origin, material color space, and texture memory.
+- Cancel or abandon loading when the component unmounts where the loader supports it.
+
+Record each asset here:
+
+| Asset | Source path | Format and source size | Optimized size | Purpose | Approved |
+| --- | --- | --- | ---: | --- | --- |
+| `STREET.glb` | `C:\Users\M. Iqbal\Downloads\STREET.glb` | GLB; 54.5 MB source | `TODO after extraction` | Extract only selected road or background pieces; do not load the whole environment | `Approved for inspection; extraction required` |
+| `InteriorFloor.glb` | `C:\Users\M. Iqbal\Downloads\InteriorFloor.glb` | GLB; 2 KB source | 2 KB | Optional lightweight floor prototype; the procedural road remains the primary track surface | `Optional` |
+| `RoadsideItem_Asset_Pack_03-Barrier.glb` | `C:\Users\M. Iqbal\Downloads\RoadsideItem_Asset_Pack_03-Barrier.glb` | GLB; 3.97 MB source | `TODO after texture compression` | Extract and instance selected barrier variants along the track | `Approved after optimization and license verification` |
+| `go-kart (1).glb` | `C:\Users\M. Iqbal\Downloads\go-kart (1).glb` → `public/models/hero/go-kart.glb` | GLB; 2.56 MB source; 64,492 triangles; 14 materials | `2.56 MB copied output; optimize before production` | Optional logo-triggered kart easter egg; load on demand | `Approved with CC-BY-4.0 attribution` |
+| `road_pack.glb` | `C:\Users\M. Iqbal\Downloads\road_pack.glb` → `public/models/hero/road-pack.glb` | GLB; 18.47 MB source; road, barrier, sign, and cone nodes | `18.47 MB prototype copy; extract/optimize before production` | Road and barrier asset; only `StraightRoad*` and `Barrier*` nodes are shown | `Prototype only; verify Sketchfab Standard license` |
+
+#### Apply the GLB integration decisions
+
+The initial inspection found these facts:
+
+- `STREET.glb` contains about 1.37 million triangles, 450 mesh instances, and 71 materials. It is too large for direct homepage loading under the scene budget.
+- `STREET.glb` contains a road candidate named `Plane.002` with `road color` and `road sheen` materials, but the hero still needs a procedural right-hand bend so the track-following camera has a reliable path.
+- `InteriorFloor.glb` contains one black 10.7-by-10.7-unit slab with 12 triangles. It can support a quick blockout, but it does not replace the curved road or asphalt material pass.
+- `RoadsideItem_Asset_Pack_03-Barrier.glb` contains 11 named barrier variants and three embedded PNG textures. Select only the variants that match the reference, compress or resize their textures, and instance the result.
+- `go-kart (1).glb` is a Sketchfab Go-Kart export with 76 nodes, 39 meshes, 64,492 triangles, 14 materials, no animations, and no external images. It includes CC-BY-4.0 provenance for author `ROY` and must retain attribution. The copied runtime asset is documented in [`docs/assets/go-kart-attribution.md`](./assets/go-kart-attribution.md).
+- `road_pack.glb` is a Sketchfab Road Pack export with 101 nodes, 32 meshes, 14,398 triangles, eight materials, and 24 embedded images. The runtime scene filters it to road and barrier nodes. Its embedded license is Sketchfab Standard and requires verification before public distribution. See [`docs/assets/road-pack-attribution.md`](./assets/road-pack-attribution.md).
+
+Follow this extraction workflow:
+
+1. Preserve the source files outside `public/` and record their provenance and license here:
+   `TODO: confirm the source, author, and web-use license for each GLB.`
+2. Open or inspect each source and identify the exact nodes to keep. Do not copy the complete `STREET.glb` into the runtime asset directory.
+3. Export selected nodes into focused GLBs under `public/models/hero/`, using descriptive names such as `street-road-piece.glb`, `barrier-long-right.glb`, or `barrier-long-metal.glb`.
+4. Normalize each extracted asset to the project convention of one world unit per meter, place its origin at the ground contact or repeat seam, and document its forward axis.
+5. Validate the extracted GLBs, then optimize geometry and textures. Keep the barrier pack's source textures out of the initial payload until the optimized output is measured.
+6. Load only the assets required for the first frame. Load the optional kart after the user activates the logo easter egg.
+7. Record the optimized size, triangle count, texture dimensions, material count, and runtime decoder requirements in the asset table.
+
+Do not make the hero depend on a complete street environment. The procedural road, simple grandstand silhouette, and instanced barrier pieces must still produce a usable scene when an extracted asset fails to load.
+
+### Resolve the logo interaction boundary
+
+The current implementation renders the SOJI logo inside a decorative `aria-hidden` layer with `pointer-events-none`. That layer cannot implement the planned kart toggle without a source change.
+
+Update the interaction contract before implementing the kart:
+
+- Keep the visual logo image, but wrap it in a real `<button>` or an equivalent focusable control owned by `HomeHero`.
+- Remove `pointer-events-none` from the interactive logo control while keeping unrelated decorative overlays non-interactive.
+- Give the control an accessible name and state, for example `Show kart` and `Hide kart`.
+- Keep the canvas decorative; the button owns the action and communicates the state in HTML.
+- Do not put a focusable control inside an `aria-hidden="true"` subtree.
+- Use a short entrance or exit animation only when reduced motion is not enabled.
+- Keep the default state hidden and reset it on page reload unless a later product decision changes that behavior.
+
+Choose the interaction transport explicitly:
+
+- Recommended: pass `showKart` and an `onKartLoadError` callback from `HomeHero` into `SojiHeroScene`.
+- Alternative: use a small scene store or custom event only if the component boundary becomes difficult to maintain.
+
+### Define the camera choreography
+
+The camera follows the track automatically at the configured cinematic speed. It pauses when the hero is outside the viewport and starts from the same initial progress on page load. Record these decisions before implementation:
+
+| Camera behavior | Decision |
+| --- | --- |
+| Movement mode | `Automatic track-following with user-directed look direction` |
+| Start progress | `TODO: recommended 0.08, before the apex of the right-hand bend` |
+| Loop behavior | `Approved: smooth closed-track loop with wrapped look-ahead` |
+| User input | `Pointer and touch change the camera look direction within bounded yaw and pitch limits` |
+| Scroll coupling | `Recommended none; keep page scroll independent of the camera` |
+
+#### Choose loop or finite pass
+
+Both options keep the camera close to the track and can use the same curve. The choice changes how visitors experience the hero:
+
+| Mode | Behavior | Strength | Tradeoff | Recommended use |
+| --- | --- | --- | --- | --- |
+| Loop | The camera advances along the visible track, wraps to the start, and continues indefinitely while the hero is visible. | The hero always has motion and does not need a restart action. | A wrap can feel repetitive or reveal a discontinuity if the end and start do not match. | Use this for a living ambient homepage background after the wrap is made seamless. |
+| Finite pass | The camera travels through the bend once, eases to a stop, and remains at the final composition until the page reloads or the user restarts it. | The movement has a clear reveal and avoids an obvious loop. | The hero becomes static after one pass and needs a restart rule if visitors stay on the page. | Use this for a cinematic introduction or if the track cannot loop cleanly. |
+
+The finite pass was used for initial tuning. The current implementation uses the approved **smooth closed-track loop**. Keep the curve closed, wrap both camera progress and look-ahead with modulo arithmetic, and review the seam at the start/end point. If a visible discontinuity appears, move the seam behind the horizon or add a short hidden transition section rather than exposing the wrap at the bend.
+
+#### Implement camera direction input
+
+Keep automatic forward movement separate from the direction the camera looks. Pointer or touch input changes a smoothed look offset around the track tangent:
+
+```ts
+const MAX_LOOK_YAW = THREE.MathUtils.degToRad(12);
+const MAX_LOOK_PITCH = THREE.MathUtils.degToRad(6);
+const LOOK_SMOOTHING = 0.08;
+```
+
+Map the pointer position relative to the hero center into these limits. Apply the yaw and pitch to the look target, not to the road or camera roll. On touch devices, use the last touch position while the user is touching the hero and return smoothly to center after release. Ignore this input when reduced motion is enabled. Do not let the input steer the camera off the track, change its height, or control page scroll.
+
+### Stage 9: Verify responsive and accessible behavior
+
+Review at the target viewports and in these states:
+
+- Desktop, narrow mobile, and a wide display
+- Light and dark theme if the hero is theme-sensitive
+- `prefers-reduced-motion: reduce`
+- WebGL unavailable or initialization failure
+- Slow asset loading
+- Hero scrolled out of view and then back into view
+- Keyboard navigation through the CTA and header
+
+The canvas remains decorative. The HTML heading, description, and CTA must remain usable if the canvas is blank.
+
+Use this fallback contract when WebGL or a required asset fails:
+
+- Keep the hero layout and brand overlay in place.
+- Show a static CSS gradient or approved still image that echoes the supplied reference.
+- Do not retry a failed required asset on every animation frame.
+- Report the failure during development without exposing a technical error to visitors.
+- Keep the kart toggle disabled or announce that the optional kart is unavailable when its asset fails.
+
+### Stage 10: Validate and record the result
+
+Run the repository checks after source changes:
+
+```powershell
+npm.cmd run lint
+npm.cmd run build
+```
+
+Record actual results here. Do not mark a check as passed before running it.
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| `npm.cmd run lint` | `TODO` | `TODO` |
+| `npm.cmd run build` | `TODO` | `TODO` |
+| Desktop visual review | `TODO` | `TODO` |
+| Mobile visual review | `TODO` | `TODO` |
+| Reduced-motion review | `TODO` | `TODO` |
+| Performance review | `TODO` | `TODO` |
+
+## Acceptance criteria
+
+Accept the implementation when all of these conditions are true:
+
+- The road has visible perspective, width, and surface variation.
+- Kerbs, barriers, and trackside structures read as physical objects.
+- Lighting gives the scene depth without washing out the red and cyan accents.
+- Fog and atmosphere reinforce distance without hiding the logo or CTA.
+- The camera composition keeps SOJI TEAM as the visual focal point.
+- The scene remains responsive at the agreed desktop and mobile targets.
+- Reduced-motion mode removes or limits nonessential movement.
+- The hero remains readable when WebGL or an asset fails.
+- The supplied GLBs are inspected and optimized before runtime use; the complete `STREET.glb` is not shipped to the homepage.
+- The SOJI logo toggles the kart through an accessible HTML control without placing focusable content inside `aria-hidden`.
+- No unverified portfolio facts or third-party marks are introduced.
+- Lint and build pass, and the final screenshots are attached to the review.
+
+## Copy-ready implementation prompt
+
+Use the following prompt with the Three.js skills. Replace every `TODO` placeholder that affects a product decision before running it.
+
+```text
+You are improving the homepage Three.js hero in the Ikyu Portfolio repository.
+
+Read these files first:
+- src/components/SojiHeroScene.tsx
+- src/components/HomeHero.tsx
+- src/app/globals.css
+- docs/threejs-remotion-skills.mdx
+- docs/known-issues.md
+- docs/threejs-hero-enhancement-plan.mdx
+
+Use these skills in this order:
+1. threejs-fundamentals
+2. threejs-performance for the baseline and after every expensive change
+3. threejs-geometry
+4. threejs-materials
+5. threejs-textures
+6. threejs-lighting
+7. threejs-asset-pipeline for GLB inspection and optimization
+8. threejs-loaders for runtime loading and disposal
+9. threejs-animation
+10. threejs-interaction
+11. threejs-shaders for atmospheric improvements
+12. threejs-postprocessing only after the scene reads well without it
+13. threejs-react-three-fiber only if the current imperative scene no longer fits
+
+Creative requirements:
+- Visual direction: stylized neon night circuit with believable materials and scale
+- Time of day: night
+- Surface condition: dry asphalt with controlled, subtle reflections
+- Accent colors: warm red and amber on the left; cool cyan and blue on the right
+- Camera feeling: low trackside view into a right-hand bend with user-directed look direction
+- Desktop target: 1536 × 864 CSS pixels
+- Mobile target: 402 × 874 CSS pixels
+- Performance target: 60 FPS desktop, 30 FPS mobile, and no continuous animation loop in reduced-motion mode
+- Vehicle asset: C:\Users\M. Iqbal\Downloads\go-kart (1).glb; hidden by default, loaded on demand, CC-BY-4.0 attribution required
+- Environment asset: TODO_ENVIRONMENT_ASSET_OR_PROCEDURAL
+
+Current behavior to preserve:
+- The hero is mounted by HomeHero and the canvas is decorative.
+- Logo, copy, CTA, header, and navigation remain HTML and accessible.
+- prefers-reduced-motion disables or simplifies scene motion.
+- Rendering pauses when the hero is not visible.
+- Unmount cleanup disposes owned resources and cancels observers and frames.
+- Do not add unverified race facts, sponsor marks, or external claims.
+
+Implementation requirements:
+1. Measure the current scene before editing. Record frame rate, draw calls,
+   pixel ratio, scene payload, and console warnings for desktop and mobile.
+2. Decide whether CSS and Three.js duplicate the same track visuals. Consolidate
+   ownership so the road and barriers are not drawn twice.
+3. Replace the flat road plane with a procedural road strip based on a curve.
+   Make road width, track length, segment count, curb width, and barrier height
+   named configuration values.
+4. Add shoulders, red, white, and blue kerbs, barriers, guard rails, fence
+   posts, overhead light strips, and a low-cost distant horizon silhouette.
+   Instance repeated objects.
+5. Add a believable dry asphalt material with controlled color, roughness,
+   normal, and AO variation. Follow the correct color-space rules for every
+   texture.
+6. Establish a key/fill/rim lighting hierarchy. Use emissive materials for neon
+   elements and keep real-time point lights limited.
+7. Improve fog and mist only after the geometry and lighting read correctly.
+   Keep the brand logo and CTA readable.
+8. Add subtle, frame-rate-independent motion. Respect reduced motion and avoid
+   allocating objects inside the render loop.
+9. Make the camera follow the right-hand track curve from approximately 1 m
+   above the road. Start with a 58-degree vertical FOV, 10 m look-ahead,
+   2.5 m/s movement, 0.1 near clipping plane, and 120 far clipping plane.
+   Keep camera roll at zero. Let pointer and touch input change the look
+   direction within bounded yaw and pitch limits. Hold the camera at its start
+   point and center the look direction when reduced motion is enabled. Use the
+   approved closed-track loop and wrap both progress and look-ahead with modulo
+   arithmetic so the seam remains hidden.
+10. Add the kart as an optional easter egg. Keep it hidden by default and toggle
+   it when the user clicks the SOJI TEAM logo. Make that logo control keyboard
+   accessible with a visible focus style, accessible name, and announced
+   `Show kart` or `Hide kart` state. Keep the kart interaction lightweight and
+   do not add physics. Resolve the current `pointer-events-none` and
+   `aria-hidden` logo boundary before adding the interaction.
+11. Do not load the complete 54.5 MB `STREET.glb`. Extract only selected nodes
+   into focused GLBs under `public/models/hero/`. Use the barrier pack only
+   after selecting, compressing, and measuring the required variants.
+12. Add external GLB, HDR, or texture assets only when they are listed in the
+   asset table and validated for scale, orientation, compression, and memory.
+13. Test bloom, vignette, depth of field, or grading one at a time. Keep only
+    effects that improve the scene without hurting readability or frame time.
+14. Provide a simplified mobile path and a useful WebGL failure fallback when
+    an extracted asset or the optional kart fails to load.
+15. Run npm.cmd run lint and npm.cmd run build.
+
+Constraints:
+- Keep the implementation compatible with the repository's Next.js and React
+  versions.
+- Do not change unrelated routes or content.
+- Do not migrate to React Three Fiber unless you explain the maintenance benefit
+  and keep the visual behavior equivalent.
+- Do not add a heavy asset or postprocessing effect without a measured reason.
+- Do not claim a performance target passed until you measure it.
+
+Deliverables:
+- Updated source files with focused changes.
+- A short implementation note describing the geometry, material, lighting,
+  animation, and fallback decisions.
+- Before and after screenshots at the agreed desktop and mobile sizes.
+- A performance table with frame rate, draw calls, pixel ratio, and payload.
+- Lint and build results.
+- A list of remaining TODO decisions or known limitations.
+```
+
+## What's next
+
+Fill in the creative brief, attach the baseline screenshots, and complete Stage 0. Then run the copy-ready prompt with `threejs-fundamentals`, `threejs-geometry`, `threejs-materials`, `threejs-lighting`, and `threejs-performance` first. Delay external assets and postprocessing until the procedural track and lighting pass have a measured baseline.
